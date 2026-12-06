@@ -24,6 +24,8 @@ Gemini 原生客户端也可使用 `x-goog-api-key`。不要把密钥放在浏�
 | Embeddings | `POST /v1/embeddings` |
 | 图片生成 | `POST /v1/images/generations` |
 | 图片编辑 | `POST /v1/images/edits` |
+| 异步图片生成 / 编辑 | `POST /v1/images/generations/async`、`POST /v1/images/edits/async` |
+| 异步图片任务查询 | `GET /v1/images/tasks/{task_id}` |
 | 视频创建与查询 | `POST /v1/videos`、`GET /v1/videos/{request_id}` |
 | Grok Web / X 搜索 | `POST /v1/web_search`、`POST /v1/x_search` |
 | Grok 语音合成 / 识别 | `POST /v1/tts`、`POST /v1/stt` |
@@ -38,11 +40,15 @@ Gemini 原生客户端也可使用 `x-goog-api-key`。不要把密钥放在浏�
 
 并非所有分组或模型都支持表中全部接口。管理员启用分组模型白名单后，模型列表和单模型查询只返回允许项，各网关入口也会在路由与调度前拒绝不在名单中的客户端模型；不能通过复合路由、WebSocket 后续轮次或媒体接口绕过。`/v1/responses/input_tokens` 与 `/v1/responses/compact` 仅在对应上游和账号能力可用时生效。视频、搜索、语音和 Realtime 还取决于分组平台、上游账号能力及管理员是否完成对应价格和功能配置；当前实现中的 Grok 搜索与语音路由只对 Grok 分组开放。请先查询模型，并根据客户端和模型选择对应协议。
 
-复合分组可按模型把 Chat Completions、Responses、Anthropic Messages、Token 计数和部分媒体请求路由到不同平台。当前网关也支持把 Kimi、智谱、DeepSeek、MiniMax、OpenCode、Cline、Command Code 与 TypeSafe 账号接入兼容协议；具体能否使用 Chat Completions、Anthropic Messages、Responses 或 System One，取决于管理员为该账号选择的原生、自适应或模型匹配协议，其中 Kimi 与 DeepSeek 可按账号配置使用原生 Responses，OpenCode 区分 Zen/GO 账号类型。终端用户不应根据供应商名称猜测协议，仍应以 `/v1/models`、密钥分组和实际请求结果为准。
+复合分组可按模型把 Chat Completions、Responses、Anthropic Messages、Token 计数和部分媒体请求路由到不同平台。当前网关也支持把 Kimi、智谱、DeepSeek、MiniMax、OpenCode、Cline、Command Code、TypeSafe 与 Ollama Cloud 账号接入兼容协议；具体能否使用 Chat Completions、Anthropic Messages、Responses 或 System One，取决于管理员为该账号选择的原生、自适应或模型匹配协议，其中 Kimi 与 DeepSeek 可按账号配置使用原生 Responses，OpenCode 区分 Zen/GO 账号类型。终端用户不应根据供应商名称猜测协议，仍应以 `/v1/models`、密钥分组和实际请求结果为准。
 
 视频任务还可通过 `/v1/videos/generations`、`/v1/videos/edits`、`/v1/videos/extensions` 创建，并用对应的 `{request_id}` 状态或 `content` 子路径查询；Seedance Ark 原生任务另使用 `/api/v3/contents/generations/tasks`（兼容 `/v3`、`/v1` 与无版本前缀）创建并按任务 ID 查询或删除。异步媒体请求应保留创建接口返回的请求 ID，轮询到完成状态后再下载结果。
 
 Gemini 显式缓存支持创建、列出、读取、延长和删除，但仅适用于非复合的 Gemini API-key 分组，并要求命中的 AI Studio、Agent Platform (Vertex) 或兼容上游账号支持，且当前密钥具备余额或订阅结算能力。缓存资源与创建它的 API Key、当前分组和上游账号绑定；管理员可调整缓存 TTL 与价格，未调整时使用系统内置上限和 Gemini 存储价格。模型没有可用缓存存储价格时，创建会被拒绝。
+
+## 图片与异步任务
+
+统一图片生成接口可在对应模型支持时接收图片、蒙版等输入；具体字段与格式仍需匹配上游模型能力。长时间图片任务可使用异步接口，提交后保存 `task_id` 并轮询查询到终态，不要因等待超时反复创建任务。异步任务目前仅支持 OpenAI 和 Grok 分组，不支持流式请求，并要求管理员启用完整的对象存储配置；未启用时返回 `404`。完成后的图片通过结果 URL 下载，签名链接可能过期，应及时保存。
 
 ## OpenAI SDK
 

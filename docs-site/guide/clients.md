@@ -90,3 +90,9 @@ Gemini 原生请求使用 `/v1beta` 路径和 `x-goog-api-key` 请求头。请�
 当 API Key 所属分组为 Grok 时，「API 密钥」页面的使用说明可按当前平台生成 Grok CLI、Claude Code、Codex CLI 或 OpenCode 示例。优先复制页面生成的配置，避免把 OpenAI、Anthropic 与 Grok 的认证变量混用。
 
 Grok 分组可能额外开放视频、Web/X 搜索、TTS、STT、Realtime 和自定义语音；这些能力并非所有密钥默认可用，也不应仅根据模型广场判断。请以当前 API Key 的 `/v1/models` 返回、页面提示和实际接口响应为准。
+
+## MCP 接入与应用授权
+
+当管理员配置并启用 MCP 后，可在[「MCP 接入」](https://sub.fastapi.cool/settings/mcp)复制当前服务地址。使用支持 Streamable HTTP 远程 MCP 与 OAuth 的客户端添加该地址，在浏览器登录并核对应用、返回地址、访问范围与操作权限后授权。该连接用于账户管理工具，模型调用仍使用对应协议和用户 API Key。
+
+个人范围可查询自己的余额、用量与订阅，并在获得修改权限时管理自己的 API 密钥；管理员范围还可管理平台资源，实际工具以批准的权限为准。优先选择只读授权；管理员修改权限要求已开启 TOTP 并在授权时验证。可在同一页面查看授权状态并撤销不再使用的应用，撤销后需重新从客户端发起连接。入口未开放时不要自行猜测服务地址。
